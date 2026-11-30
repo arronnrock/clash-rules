@@ -142,7 +142,6 @@ for (const fragment of [
   "LAN,DIRECT",
   "/ai-stable.list,AI-REGION",
   "/paypal-us.list,US-AUTO",
-  "TYPE:CELLULAR,DIRECT",
   "DOMAIN-SUFFIX,iotaskyt.com,SECURITIES",
   "DOMAIN-SUFFIX,tigerfintech.com,SECURITIES",
   "DOMAIN-SUFFIX,skytigris.cn,SECURITIES",
@@ -160,12 +159,11 @@ for (const fragment of [
 ]) {
   assert(index(fragment) >= 0, `Missing rule: ${fragment}`);
 }
-assert(index("/ai-stable.list,AI-REGION") < index("TYPE:CELLULAR,DIRECT"));
-assert(index("/paypal-us.list,US-AUTO") < index("TYPE:CELLULAR,DIRECT"));
-assert(index("TYPE:CELLULAR,DIRECT") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
+assert(!ruleLines.some((line) => /TYPE:(?:CELLULAR|WIFI)\b/i.test(line)), "Access type must not override destination policies");
+assert(index("/ai-stable.list,AI-REGION") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
+assert(index("/paypal-us.list,US-AUTO") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
 assert(index("PROCESS-NAME,Tiger Trade,SECURITIES #!MACOS-ONLY") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
 assert(index("DOMAIN-SUFFIX,skytigris.cn,SECURITIES") < index("GEOIP,CN,DIRECT"));
-assert(index("TYPE:CELLULAR,DIRECT") < index("/securities-wifi.list,SECURITIES"));
 assert(index("PROCESS-NAME,Tiger Trade,SECURITIES") < index("/securities-wifi.list,SECURITIES"));
 assert(index("/securities-wifi.list,SECURITIES") < index("/wechat-direct-v2.list,DIRECT"));
 assert(index("GEOIP,CN,DIRECT") < index("/international-wifi.list,WIFI"));

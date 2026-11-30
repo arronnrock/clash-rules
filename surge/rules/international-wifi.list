@@ -38,8 +38,7 @@ DOMAIN-SUFFIX,turrit.app
 IP-CIDR,91.108.0.0/16
 IP-CIDR,149.154.160.0/20
 
-# Apple media is direct on cellular because the cellular catch-all comes first,
-# and follows WIFI on Wi-Fi/Mac like the latest Stash/Mihomo intent.
+# Apple media follows the shared WIFI policy on every access network.
 DOMAIN-SUFFIX,music.apple.com
 DOMAIN-SUFFIX,applemusic.com
 DOMAIN,tv.apple.com

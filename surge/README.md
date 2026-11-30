@@ -148,12 +148,9 @@ recreated in `surge.conf`:
   for Tiger, Futu and Longbridge hosts and retries another node after a silent
   connection failure. `SECURITIES` also exposes each region and `DIRECT` for
   manual override.
-- On iOS, AI, PayPal and LAN rules are evaluated before
-  `SUBNET,TYPE:CELLULAR,DIRECT`; all other cellular traffic is direct.
-- Securities rules are below that cellular catch-all: iOS CMHK cellular stays
-  direct. On Wi-Fi they use `SECURITIES`; choose its `DIRECT` option while on
-  an overseas network when a direct broker path is desired.
-- On Wi-Fi and on Mac, unmatched traffic uses `WIFI`. A DIRECT public-country
+- iOS uses the same destination rules on cellular and Wi-Fi. Brokers use
+  `SECURITIES`; choose its `DIRECT` option when a direct broker path is desired.
+- Unmatched traffic uses `WIFI` on all access networks. A DIRECT public-country
   check sets it to `PROXY` only in CN and to `DIRECT` in HK, MO, and all other
   countries.
 
@@ -353,8 +350,8 @@ the US region by changing `AI-REGION`.
 | --- | --- | --- | --- | --- |
 | OpenAI / necessary AI | `AI-REGION` (default US) | same | same | same |
 | US-region PayPal | `US-AUTO` | `US-AUTO` | `US-AUTO` | `US-AUTO` |
-| Tiger / Futu / Longbridge | `DIRECT` | `SECURITIES-AUTO` | `SECURITIES-AUTO` or manual `DIRECT` | `SECURITIES-AUTO` or manual `DIRECT` |
-| Other unmatched traffic | `DIRECT` | `WIFI = PROXY` | `WIFI = DIRECT` | `WIFI = DIRECT` |
+| Tiger / Futu / Longbridge | `SECURITIES-AUTO` or manual `DIRECT` | `SECURITIES-AUTO` | `SECURITIES-AUTO` or manual `DIRECT` | `SECURITIES-AUTO` or manual `DIRECT` |
+| Other unmatched traffic | `WIFI` by detected egress country | `WIFI = PROXY` | `WIFI = DIRECT` | `WIFI = DIRECT` |
 
 The country result is based on a `DIRECT` public-egress check. HK/MO and other
 overseas countries are classified separately in the script and Logbook, even
@@ -375,8 +372,8 @@ three broker families on Mac and iOS. All of these routes target `SECURITIES`.
 ### Mac and Android consistency
 
 Mac uses this same profile and therefore the same destination policies. The
-Android Mihomo override implements the same `SECURITIES` parent and region-level
-fallback semantics, while retaining Android's different cellular default.
+Android Mihomo override implements a similar `SECURITIES` parent and
+region-level fallback. Its `ACCESS` group has its own default selection.
 
 ## Network-region script
 
@@ -473,9 +470,8 @@ node surge/scripts/validate-v2.mjs
 9. Test failure behavior by temporarily blocking the country-check URL or
    disconnecting before running the script. Confirm the log says “unchanged”
    and the previous `WIFI` selection remains intact.
-10. On iPhone, verify the access-network matrix: Tiger/Futu/Longbridge must be
-    DIRECT on CMHK cellular and use `SECURITIES` on mainland Wi-Fi. On an
-    overseas Wi-Fi network, verify both the automatic route and the manual
+10. On iPhone, verify Tiger/Futu/Longbridge use `SECURITIES` on both cellular
+    and Wi-Fi. On an overseas network, verify both the automatic route and the manual
     `SECURITIES -> DIRECT` option. Capture unmatched app hosts from Surge's
     request log before adding them to `securities-wifi.list`.
 

@@ -18,6 +18,18 @@
   },
   "proxy-groups": [
     {
+      "name": "GEMINI",
+      "type": "select",
+      "proxies": [
+        "🇭🇰HK",
+        "🇯🇵JP",
+        "🇸🇬SG",
+        "🇺🇸US",
+        "DIRECT"
+      ],
+      "default-selected": "🇭🇰HK"
+    },
+    {
       "name": "PROXY",
       "type": "select",
       "proxies": [
@@ -137,15 +149,20 @@
     "DOMAIN-SUFFIX,files.openai.com,PROXY",
     "RULE-SET,openai,PROXY",
 
+    "DOMAIN,gemini.google.com,GEMINI",
+    "DOMAIN,bard.google.com,GEMINI",
+    "DOMAIN,ai.google.dev,GEMINI",
+    "DOMAIN,makersuite.google.com,GEMINI",
+    "DOMAIN,aistudio.google.com,GEMINI",
+    "DOMAIN,notebooklm.google.com,GEMINI",
+    "DOMAIN,generativelanguage.googleapis.com,GEMINI",
+    "DOMAIN,proactivebackend-pa.googleapis.com,GEMINI",
+    "DOMAIN,robinfrontend-pa.googleapis.com,GEMINI",
+    "RULE-SET,gemini,GEMINI",
+
     "DOMAIN-SUFFIX,connectivitycheck.gstatic.com,PROXY",
     "DOMAIN-SUFFIX,gstatic.com,PROXY",
     "DOMAIN-SUFFIX,googleapis.com,PROXY",
-    "DOMAIN-SUFFIX,gemini.google.com,PROXY",
-    "DOMAIN-SUFFIX,bard.google.com,PROXY",
-    "DOMAIN-SUFFIX,generativelanguage.googleapis.com,PROXY",
-    "DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com,PROXY",
-    "DOMAIN-SUFFIX,ai.google.dev,PROXY",
-    "RULE-SET,gemini,PROXY",
     "RULE-SET,google,PROXY",
 
     "DOMAIN-SUFFIX,api.telegram.org,PROXY",

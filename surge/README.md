@@ -340,6 +340,8 @@ WIFI -> PROXY | DIRECT
 The first member is the default: each region starts on AUTO, `AI-REGION` starts
 on `US-AUTO`, `PROXY-AUTO` starts on HK, `SECURITIES` starts on its Smart group,
 and `WIFI` starts on PROXY until the region script obtains a valid result.
+`GEMINI` defaults to HK and offers JP, SG, US and DIRECT as manual choices.
+Its destination rules are separate from ordinary Google traffic and ChatGPT.
 `AI-REGION` is a normal select group, so JP/SG require an intentional manual
 change. PayPal deliberately uses `US-AUTO` directly and cannot be moved outside
 the US region by changing `AI-REGION`.
@@ -349,6 +351,7 @@ the US region by changing `AI-REGION`.
 | Traffic | CMHK cellular | Mainland China Wi-Fi | HK/MO Wi-Fi | Other overseas Wi-Fi |
 | --- | --- | --- | --- | --- |
 | OpenAI / necessary AI | `AI-REGION` (default US) | same | same | same |
+| Gemini | `GEMINI` (default HK) | same | same | same |
 | US-region PayPal | `US-AUTO` | `US-AUTO` | `US-AUTO` | `US-AUTO` |
 | Tiger / Futu / Longbridge | `SECURITIES-AUTO` or manual `DIRECT` | `SECURITIES-AUTO` | `SECURITIES-AUTO` or manual `DIRECT` | `SECURITIES-AUTO` or manual `DIRECT` |
 | Other unmatched traffic | `WIFI` by detected egress country | `WIFI = PROXY` | `WIFI = DIRECT` | `WIFI = DIRECT` |

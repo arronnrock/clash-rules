@@ -100,6 +100,18 @@
       "default-selected": "US"
     },
     {
+      "name": "GEMINI",
+      "type": "select",
+      "proxies": [
+        "HK",
+        "JP",
+        "SG",
+        "US",
+        "DIRECT"
+      ],
+      "default-selected": "HK"
+    },
+    {
       "name": "PROXY",
       "type": "select",
       "proxies": [
@@ -485,16 +497,23 @@
     "DOMAIN-SUFFIX,smzdm.com,DIRECT",
     "DOMAIN-SUFFIX,10jqka.com.cn,DIRECT",
     "DOMAIN-SUFFIX,eastmoney.com,DIRECT",
+
+    "DOMAIN,gemini.google.com,GEMINI",
+    "DOMAIN,bard.google.com,GEMINI",
+    "DOMAIN,ai.google.dev,GEMINI",
+    "DOMAIN,makersuite.google.com,GEMINI",
+    "DOMAIN,aistudio.google.com,GEMINI",
+    "DOMAIN,notebooklm.google.com,GEMINI",
+    "DOMAIN,generativelanguage.googleapis.com,GEMINI",
+    "DOMAIN,proactivebackend-pa.googleapis.com,GEMINI",
+    "DOMAIN,robinfrontend-pa.googleapis.com,GEMINI",
+    "RULE-SET,gemini,GEMINI",
+
     "GEOSITE,cn,DIRECT",
     "GEOIP,CN,DIRECT",
 
     "DOMAIN-SUFFIX,anthropic.com,US",
     "DOMAIN-SUFFIX,claude.ai,US",
-    "DOMAIN,gemini.google.com,US",
-    "DOMAIN,ai.google.dev,US",
-    "DOMAIN,generativelanguage.googleapis.com,US",
-    "DOMAIN,aistudio.google.com,US",
-    "RULE-SET,gemini,US",
     "DOMAIN-SUFFIX,github.com,ACCESS",
     "DOMAIN-SUFFIX,githubusercontent.com,ACCESS",
     "DOMAIN-SUFFIX,telegram.org,ACCESS",

@@ -29,6 +29,18 @@
   },
   "proxy-groups": [
     {
+      "name": "GEMINI",
+      "type": "select",
+      "proxies": [
+        "HK",
+        "JP",
+        "SG",
+        "US",
+        "DIRECT"
+      ],
+      "default-selected": "HK"
+    },
+    {
       "name": "PROXY",
       "type": "select",
       "proxies": [
@@ -263,14 +275,16 @@
     "RULE-SET,openai,US",
     "DOMAIN-SUFFIX,anthropic.com,US",
     "DOMAIN-SUFFIX,claude.ai,US",
-    "DOMAIN-SUFFIX,gemini.google.com,US",
-    "DOMAIN-SUFFIX,bard.google.com,US",
-    "DOMAIN-SUFFIX,generativelanguage.googleapis.com,US",
-    "DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com,US",
-    "DOMAIN-SUFFIX,ai.google.dev,US",
-    "DOMAIN-SUFFIX,aistudio.google.com,US",
-    "DOMAIN-SUFFIX,notebooklm.google.com,US",
-    "RULE-SET,gemini,US",
+    "DOMAIN,gemini.google.com,GEMINI",
+    "DOMAIN,bard.google.com,GEMINI",
+    "DOMAIN,ai.google.dev,GEMINI",
+    "DOMAIN,makersuite.google.com,GEMINI",
+    "DOMAIN,aistudio.google.com,GEMINI",
+    "DOMAIN,notebooklm.google.com,GEMINI",
+    "DOMAIN,generativelanguage.googleapis.com,GEMINI",
+    "DOMAIN,proactivebackend-pa.googleapis.com,GEMINI",
+    "DOMAIN,robinfrontend-pa.googleapis.com,GEMINI",
+    "RULE-SET,gemini,GEMINI",
     "RULE-SET,paypal,US",
     "RULE-SET,apple_media,HK",
     "DOMAIN-SUFFIX,connectivitycheck.gstatic.com,HK",

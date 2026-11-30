@@ -82,6 +82,7 @@ for (const region of ["US", "HK", "JP", "SG"]) {
   assert.equal(groups.get(region), `select, ${region}-AUTO, ${region}-MANUAL`);
 }
 assert.equal(groups.get("AI-REGION"), "select, US-AUTO, JP-AUTO, SG-AUTO");
+assert.equal(groups.get("GEMINI"), "select, HK, JP, SG, US, DIRECT");
 assert.equal(groups.get("PROXY-AUTO"), "fallback, HK-AUTO, SG-AUTO, JP-AUTO, US-AUTO, interval=300, timeout=5, evaluate-before-use=true");
 assert.equal(groups.get("PROXY"), "select, PROXY-AUTO, HK, US, JP, SG, DIRECT");
 assert.equal(groups.get("WIFI"), "select, PROXY, DIRECT");
@@ -141,6 +142,10 @@ const index = (fragment) => ruleLines.findIndex((line) => line.includes(fragment
 for (const fragment of [
   "LAN,DIRECT",
   "/ai-stable.list,AI-REGION",
+  "PROCESS-NAME,Gemini,GEMINI #!MACOS-ONLY",
+  "DOMAIN,gemini.google.com,GEMINI",
+  "DOMAIN,generativelanguage.googleapis.com,GEMINI",
+  "DOMAIN,robinfrontend-pa.googleapis.com,GEMINI",
   "/paypal-us.list,US-AUTO",
   "DOMAIN-SUFFIX,iotaskyt.com,SECURITIES",
   "DOMAIN-SUFFIX,tigerfintech.com,SECURITIES",
@@ -160,6 +165,8 @@ for (const fragment of [
   assert(index(fragment) >= 0, `Missing rule: ${fragment}`);
 }
 assert(!ruleLines.some((line) => /TYPE:(?:CELLULAR|WIFI)\b/i.test(line)), "Access type must not override destination policies");
+assert(index("DOMAIN,gemini.google.com,GEMINI") < index("/ai-stable.list,AI-REGION"));
+assert(index("DOMAIN,robinfrontend-pa.googleapis.com,GEMINI") < index("/international-wifi.list,WIFI"));
 assert(index("/ai-stable.list,AI-REGION") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
 assert(index("/paypal-us.list,US-AUTO") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
 assert(index("PROCESS-NAME,Tiger Trade,SECURITIES #!MACOS-ONLY") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
@@ -202,7 +209,6 @@ for (const required of [
   "DOMAIN-SUFFIX,openai.com",
   "DOMAIN-SUFFIX,chatgpt.com",
   "DOMAIN,mask.icloud.com",
-  "DOMAIN,gemini.google.com",
 ]) {
   assert(lists.get("ai-stable.list").has(required), `AI list missing ${required}`);
 }

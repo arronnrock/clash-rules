@@ -42,7 +42,7 @@ const visit = (name, chain = []) => {
 for (const name of byName.keys()) visit(name);
 
 const requiredGroups = [
-  'ai-region', 'access', 'proxy', 'securities', 'securities-auto',
+  'ai-region', 'gemini', 'access', 'proxy', 'securities', 'securities-auto',
   'sec-hk', 'sec-jp', 'sec-sg', 'sec-us', 'us', 'hk', 'jp', 'sg', 'final',
 ];
 for (const name of requiredGroups) {
@@ -104,6 +104,28 @@ for (const rule of [
   'MATCH,ACCESS',
 ]) {
   if (!rules.includes(rule)) throw new Error(`Missing required rule: ${rule}`);
+}
+
+for (const [file, regions] of [
+  ['mihomo_android_cn_v2.js', ['HK', 'JP', 'SG', 'US']],
+  ['mihomo_private_v11.js', ['HK', 'JP', 'SG', 'US']],
+  ['mihomo_public_v7.js', ['🇭🇰HK', '🇯🇵JP', '🇸🇬SG', '🇺🇸US']],
+]) {
+  const profile = JSON.parse(readFileSync(new URL(`./${file}`, import.meta.url), 'utf8'));
+  const profileGroups = new Map(profile['proxy-groups'].map((group) => [group.name, group]));
+  const gemini = profileGroups.get('GEMINI');
+  if (gemini?.type !== 'select' || gemini['default-selected'] !== regions[0] ||
+      JSON.stringify(gemini.proxies) !== JSON.stringify([...regions, 'DIRECT']) ||
+      regions.some((region) => !profileGroups.has(region))) {
+    throw new Error(`${file} must offer the four existing regions plus DIRECT for Gemini, defaulting to HK.`);
+  }
+  const geminiRule = profile.rules.indexOf('RULE-SET,gemini,GEMINI');
+  const googleRule = profile.rules.findIndex((rule) => /^RULE-SET,google,|^DOMAIN-SUFFIX,googleapis\.com,/.test(rule));
+  if (geminiRule < 0 || googleRule <= geminiRule ||
+      !profile.rules.includes('DOMAIN,robinfrontend-pa.googleapis.com,GEMINI') ||
+      profile.rules.some((rule) => /^(DOMAIN(?:-SUFFIX)?,gemini\.google\.com,|RULE-SET,gemini,)/.test(rule) && !rule.endsWith(',GEMINI'))) {
+    throw new Error(`${file} must route Gemini before generic Google rules.`);
+  }
 }
 if (rules.indexOf('DOMAIN-SUFFIX,itiger.com,SECURITIES') > rules.indexOf('GEOSITE,cn,DIRECT')) {
   throw new Error('Securities domains must precede mainland direct rules.');

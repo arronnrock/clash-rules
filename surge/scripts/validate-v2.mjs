@@ -139,6 +139,7 @@ for (const otherRegionNode of [
 
 const ruleLines = activeLines(section("Rule"));
 const index = (fragment) => ruleLines.findIndex((line) => line.includes(fragment));
+const iosCellularDirect = "SUBNET,TYPE:CELLULAR,DIRECT #!IOS-ONLY";
 for (const fragment of [
   "LAN,DIRECT",
   "/ai-stable.list,AI-REGION",
@@ -147,6 +148,7 @@ for (const fragment of [
   "DOMAIN,generativelanguage.googleapis.com,GEMINI",
   "DOMAIN,robinfrontend-pa.googleapis.com,GEMINI",
   "/paypal-us.list,US-AUTO",
+  iosCellularDirect,
   "DOMAIN-SUFFIX,iotaskyt.com,SECURITIES",
   "DOMAIN-SUFFIX,tigerfintech.com,SECURITIES",
   "DOMAIN-SUFFIX,skytigris.cn,SECURITIES",
@@ -164,8 +166,13 @@ for (const fragment of [
 ]) {
   assert(index(fragment) >= 0, `Missing rule: ${fragment}`);
 }
-assert(!ruleLines.some((line) => /TYPE:(?:CELLULAR|WIFI)\b/i.test(line)), "Access type must not override destination policies");
-assert(index("DOMAIN,gemini.google.com,GEMINI") < index("/ai-stable.list,AI-REGION"));
+assert.deepEqual(ruleLines.filter((line) => /TYPE:(?:CELLULAR|WIFI)\b/i.test(line)), [iosCellularDirect]);
+for (const exception of ["LAN,DIRECT", "/lan-corporate-direct.list,DIRECT", "chatgpt.com,AI-REGION", "openai.com,AI-REGION", "/ai-stable.list,AI-REGION", "/paypal-us.list,US-AUTO"]) {
+  assert(index(exception) >= 0 && index(exception) < index(iosCellularDirect), `Missing cellular exception: ${exception}`);
+}
+for (const rule of ["DOMAIN,gemini.google.com,GEMINI", "DOMAIN,robinfrontend-pa.googleapis.com,GEMINI", "/securities-wifi.list,SECURITIES", "/international-wifi.list,WIFI", "FINAL,WIFI"]) {
+  assert(index(iosCellularDirect) < index(rule), `Cellular direct must precede: ${rule}`);
+}
 assert(index("DOMAIN,robinfrontend-pa.googleapis.com,GEMINI") < index("/international-wifi.list,WIFI"));
 assert(index("/ai-stable.list,AI-REGION") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
 assert(index("/paypal-us.list,US-AUTO") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
@@ -209,8 +216,17 @@ for (const required of [
   "DOMAIN-SUFFIX,openai.com",
   "DOMAIN-SUFFIX,chatgpt.com",
   "DOMAIN,mask.icloud.com",
+  "DOMAIN,mask-h2.icloud.com",
 ]) {
   assert(lists.get("ai-stable.list").has(required), `AI list missing ${required}`);
+}
+const geminiHosts = new Set(ruleLines.filter((line) => /^DOMAIN,[^,]+,GEMINI,/.test(line)).map((line) => line.split(",")[1]));
+for (const aiRule of lists.get("ai-stable.list")) {
+  const [type, domain] = aiRule.split(",");
+  assert(
+    ![...geminiHosts].some((host) => host === domain || (type === "DOMAIN-SUFFIX" && host.endsWith(`.${domain}`))),
+    `The AI exception would take Gemini traffic: ${aiRule}`,
+  );
 }
 for (const required of [
   "DOMAIN-SUFFIX,itiger.com",

@@ -148,9 +148,10 @@ recreated in `surge.conf`:
   for Tiger, Futu and Longbridge hosts and retries another node after a silent
   connection failure. `SECURITIES` also exposes each region and `DIRECT` for
   manual override.
-- iOS uses the same destination rules on cellular and Wi-Fi. Brokers use
-  `SECURITIES`; choose its `DIRECT` option when a direct broker path is desired.
-- Unmatched traffic uses `WIFI` on all access networks. A DIRECT public-country
+- On iPhone cellular, existing OpenAI, Apple AI and PayPal rules apply first.
+  Gemini, brokers and remaining traffic then go direct. On Wi-Fi and Mac,
+  brokers use `SECURITIES` and can be switched to `DIRECT` when needed.
+- Unmatched Wi-Fi and Mac traffic uses `WIFI`. A DIRECT public-country
   check sets it to `PROXY` only in CN and to `DIRECT` in HK, MO, and all other
   countries.
 
@@ -350,11 +351,11 @@ the US region by changing `AI-REGION`.
 
 | Traffic | CMHK cellular | Mainland China Wi-Fi | HK/MO Wi-Fi | Other overseas Wi-Fi |
 | --- | --- | --- | --- | --- |
-| OpenAI / necessary AI | `AI-REGION` (default US) | same | same | same |
-| Gemini | `GEMINI` (default HK) | same | same | same |
+| ChatGPT / Apple AI | `AI-REGION` (default US, JP and SG selectable) | same | same | same |
+| Gemini | `DIRECT` | `GEMINI` (default HK) | same as Mainland Wi-Fi | same as Mainland Wi-Fi |
 | US-region PayPal | `US-AUTO` | `US-AUTO` | `US-AUTO` | `US-AUTO` |
-| Tiger / Futu / Longbridge | `SECURITIES-AUTO` or manual `DIRECT` | `SECURITIES-AUTO` | `SECURITIES-AUTO` or manual `DIRECT` | `SECURITIES-AUTO` or manual `DIRECT` |
-| Other unmatched traffic | `WIFI` by detected egress country | `WIFI = PROXY` | `WIFI = DIRECT` | `WIFI = DIRECT` |
+| Tiger / Futu / Longbridge | `DIRECT` | `SECURITIES-AUTO` | `SECURITIES-AUTO` or manual `DIRECT` | `SECURITIES-AUTO` or manual `DIRECT` |
+| Other unmatched traffic | `DIRECT` | `WIFI = PROXY` | `WIFI = DIRECT` | `WIFI = DIRECT` |
 
 The country result is based on a `DIRECT` public-egress check. HK/MO and other
 overseas countries are classified separately in the script and Logbook, even
@@ -473,10 +474,10 @@ node surge/scripts/validate-v2.mjs
 9. Test failure behavior by temporarily blocking the country-check URL or
    disconnecting before running the script. Confirm the log says “unchanged”
    and the previous `WIFI` selection remains intact.
-10. On iPhone, verify Tiger/Futu/Longbridge use `SECURITIES` on both cellular
-    and Wi-Fi. On an overseas network, verify both the automatic route and the manual
-    `SECURITIES -> DIRECT` option. Capture unmatched app hosts from Surge's
-    request log before adding them to `securities-wifi.list`.
+10. On iPhone, switch from cellular to Mainland Wi-Fi and back. Verify Gemini
+    and the three brokers go direct on cellular and use their respective
+    selectors on Wi-Fi. Check that ChatGPT and Apple AI use `AI-REGION` and
+    PayPal uses `US-AUTO` on both networks.
 
 The phase is complete when the profile loads, all four region groups populate,
 OpenAI stays in the manually selected region, PayPal uses a US automatic node, mainland

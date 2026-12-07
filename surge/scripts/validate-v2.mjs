@@ -145,6 +145,9 @@ for (const fragment of [
   "/ai-stable.list,AI-REGION",
   "PROCESS-NAME,Gemini,GEMINI #!MACOS-ONLY",
   "DOMAIN,gemini.google.com,GEMINI",
+  "DOMAIN,notebook.google.com,GEMINI,extended-matching",
+  "DOMAIN,notebooklm.google.com,GEMINI,extended-matching",
+  "DOMAIN,notebooklm-pa.googleapis.com,GEMINI,extended-matching",
   "DOMAIN,generativelanguage.googleapis.com,GEMINI",
   "DOMAIN,robinfrontend-pa.googleapis.com,GEMINI",
   "/paypal-us.list,US-AUTO",
@@ -174,6 +177,10 @@ for (const rule of ["DOMAIN,gemini.google.com,GEMINI", "DOMAIN,robinfrontend-pa.
   assert(index(iosCellularDirect) < index(rule), `Cellular direct must precede: ${rule}`);
 }
 assert(index("DOMAIN,robinfrontend-pa.googleapis.com,GEMINI") < index("/international-wifi.list,WIFI"));
+for (const host of ["notebook.google.com", "notebooklm.google.com", "notebooklm-pa.googleapis.com"]) {
+  const dedicatedRule = index(`DOMAIN,${host},GEMINI,extended-matching`);
+  assert(index(iosCellularDirect) < dedicatedRule && dedicatedRule < index("/international-wifi.list,WIFI"), `Notebook routing order: ${host}`);
+}
 assert(index("/ai-stable.list,AI-REGION") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
 assert(index("/paypal-us.list,US-AUTO") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
 assert(index("PROCESS-NAME,Tiger Trade,SECURITIES #!MACOS-ONLY") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));

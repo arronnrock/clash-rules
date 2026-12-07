@@ -131,6 +131,13 @@ if (rules.indexOf('DOMAIN-SUFFIX,itiger.com,SECURITIES') > rules.indexOf('GEOSIT
   throw new Error('Securities domains must precede mainland direct rules.');
 }
 
+for (const host of ['notebook.google.com', 'notebooklm.google.com', 'notebooklm-pa.googleapis.com']) {
+  const notebookRule = rules.indexOf(`DOMAIN,${host},GEMINI`);
+  if (notebookRule < 0 || notebookRule >= rules.indexOf('RULE-SET,gemini,GEMINI')) {
+    throw new Error(`Notebook must use GEMINI before generic rules: ${host}`);
+  }
+}
+
 const aiDnsPolicies = [
   'rule-set:openai', '+.openai.com', '+.chatgpt.com', '+.oaistatic.com',
   '+.oaiusercontent.com', '+.auth0.com', '+.chatgptusercontent.com',

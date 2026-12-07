@@ -503,6 +503,7 @@
     "DOMAIN,ai.google.dev,GEMINI",
     "DOMAIN,makersuite.google.com,GEMINI",
     "DOMAIN,aistudio.google.com,GEMINI",
+    "DOMAIN,notebook.google,GEMINI",
     "DOMAIN,notebook.google.com,GEMINI",
     "DOMAIN,notebooklm.google.com,GEMINI",
     "DOMAIN,notebooklm-pa.googleapis.com,GEMINI",

@@ -177,7 +177,7 @@ for (const rule of ["DOMAIN,gemini.google.com,GEMINI", "DOMAIN,robinfrontend-pa.
   assert(index(iosCellularDirect) < index(rule), `Cellular direct must precede: ${rule}`);
 }
 assert(index("DOMAIN,robinfrontend-pa.googleapis.com,GEMINI") < index("/international-wifi.list,WIFI"));
-for (const host of ["notebook.google.com", "notebooklm.google.com", "notebooklm-pa.googleapis.com"]) {
+for (const host of ["notebook.google", "notebook.google.com", "notebooklm.google.com", "notebooklm-pa.googleapis.com"]) {
   const dedicatedRule = index(`DOMAIN,${host},GEMINI,extended-matching`);
   assert(index(iosCellularDirect) < dedicatedRule && dedicatedRule < index("/international-wifi.list,WIFI"), `Notebook routing order: ${host}`);
 }

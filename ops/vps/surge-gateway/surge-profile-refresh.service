@@ -1,0 +1,13 @@
+[Unit]
+Description=Refresh Surge profile from Sub-Store
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /var/lib/surge-profile-gateway/gateway.py refresh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/surge-profile-gateway

@@ -1,0 +1,17 @@
+[Unit]
+Description=Surge managed profile gateway
+After=network-online.target docker.service
+
+[Service]
+ExecStart=/usr/bin/python3 /var/lib/surge-profile-gateway/gateway.py
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/surge-profile-gateway
+
+[Install]
+WantedBy=multi-user.target

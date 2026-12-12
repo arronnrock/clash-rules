@@ -149,7 +149,7 @@ recreated in `surge.conf`:
   connection failure. `SECURITIES` also exposes each region and `DIRECT` for
   manual override.
 - On iPhone cellular, existing OpenAI, Apple AI and PayPal rules apply first.
-  Gemini, brokers and remaining traffic then go direct. On Wi-Fi and Mac,
+  Gemini uses its region selector, while brokers and remaining traffic go direct. On Wi-Fi and Mac,
   brokers use `SECURITIES` and can be switched to `DIRECT` when needed.
 - Unmatched Wi-Fi and Mac traffic uses `WIFI`. A DIRECT public-country
   check sets it to `PROXY` only in CN and to `DIRECT` in HK, MO, and all other
@@ -341,7 +341,7 @@ WIFI -> PROXY | DIRECT
 The first member is the default: each region starts on AUTO, `AI-REGION` starts
 on `US-AUTO`, `PROXY-AUTO` starts on HK, `SECURITIES` starts on its Smart group,
 and `WIFI` starts on PROXY until the region script obtains a valid result.
-`GEMINI` defaults to HK and offers JP, SG, US and DIRECT as manual choices.
+`GEMINI` defaults to SG and offers JP and US as manual choices.
 Its destination rules are separate from ordinary Google traffic and ChatGPT.
 `AI-REGION` is a normal select group, so JP/SG require an intentional manual
 change. PayPal deliberately uses `US-AUTO` directly and cannot be moved outside
@@ -352,7 +352,7 @@ the US region by changing `AI-REGION`.
 | Traffic | CMHK cellular | Mainland China Wi-Fi | HK/MO Wi-Fi | Other overseas Wi-Fi |
 | --- | --- | --- | --- | --- |
 | ChatGPT / Apple AI | `AI-REGION` (default US, JP and SG selectable) | same | same | same |
-| Gemini | `DIRECT` | `GEMINI` (default HK) | same as Mainland Wi-Fi | same as Mainland Wi-Fi |
+| Gemini / Notebook | `GEMINI` (default SG) | same | same | same |
 | US-region PayPal | `US-AUTO` | `US-AUTO` | `US-AUTO` | `US-AUTO` |
 | Tiger / Futu / Longbridge | `DIRECT` | `SECURITIES-AUTO` | `SECURITIES-AUTO` or manual `DIRECT` | `SECURITIES-AUTO` or manual `DIRECT` |
 | Other unmatched traffic | `DIRECT` | `WIFI = PROXY` | `WIFI = DIRECT` | `WIFI = DIRECT` |

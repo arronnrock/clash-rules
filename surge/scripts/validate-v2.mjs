@@ -82,7 +82,7 @@ for (const region of ["US", "HK", "JP", "SG"]) {
   assert.equal(groups.get(region), `select, ${region}-AUTO, ${region}-MANUAL`);
 }
 assert.equal(groups.get("AI-REGION"), "select, US-AUTO, JP-AUTO, SG-AUTO");
-assert.equal(groups.get("GEMINI"), "select, HK, JP, SG, US, DIRECT");
+assert.equal(groups.get("GEMINI"), "select, SG, JP, US");
 assert.equal(groups.get("PROXY-AUTO"), "fallback, HK-AUTO, SG-AUTO, JP-AUTO, US-AUTO, interval=300, timeout=5, evaluate-before-use=true");
 assert.equal(groups.get("PROXY"), "select, PROXY-AUTO, HK, US, JP, SG, DIRECT");
 assert.equal(groups.get("WIFI"), "select, PROXY, DIRECT");
@@ -173,13 +173,16 @@ assert.deepEqual(ruleLines.filter((line) => /TYPE:(?:CELLULAR|WIFI)\b/i.test(lin
 for (const exception of ["LAN,DIRECT", "/lan-corporate-direct.list,DIRECT", "chatgpt.com,AI-REGION", "openai.com,AI-REGION", "/ai-stable.list,AI-REGION", "/paypal-us.list,US-AUTO"]) {
   assert(index(exception) >= 0 && index(exception) < index(iosCellularDirect), `Missing cellular exception: ${exception}`);
 }
-for (const rule of ["DOMAIN,gemini.google.com,GEMINI", "DOMAIN,robinfrontend-pa.googleapis.com,GEMINI", "/securities-wifi.list,SECURITIES", "/international-wifi.list,WIFI", "FINAL,WIFI"]) {
+for (const rule of ["DOMAIN,gemini.google.com,GEMINI", "DOMAIN,robinfrontend-pa.googleapis.com,GEMINI", "DOMAIN,notebook.google,GEMINI"]) {
+  assert(index(rule) < index(iosCellularDirect), `AI must precede cellular direct: ${rule}`);
+}
+for (const rule of ["/securities-wifi.list,SECURITIES", "/international-wifi.list,WIFI", "FINAL,WIFI"]) {
   assert(index(iosCellularDirect) < index(rule), `Cellular direct must precede: ${rule}`);
 }
 assert(index("DOMAIN,robinfrontend-pa.googleapis.com,GEMINI") < index("/international-wifi.list,WIFI"));
 for (const host of ["notebook.google", "notebook.google.com", "notebooklm.google.com", "notebooklm-pa.googleapis.com"]) {
   const dedicatedRule = index(`DOMAIN,${host},GEMINI,extended-matching`);
-  assert(index(iosCellularDirect) < dedicatedRule && dedicatedRule < index("/international-wifi.list,WIFI"), `Notebook routing order: ${host}`);
+  assert(dedicatedRule < index(iosCellularDirect) && dedicatedRule < index("/international-wifi.list,WIFI"), `Notebook routing order: ${host}`);
 }
 assert(index("/ai-stable.list,AI-REGION") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
 assert(index("/paypal-us.list,US-AUTO") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));

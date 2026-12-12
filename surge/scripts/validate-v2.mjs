@@ -81,7 +81,7 @@ for (const region of ["US", "HK", "JP", "SG"]) {
   assert(manual.includes("policy-regex-filter="));
   assert.equal(groups.get(region), `select, ${region}-AUTO, ${region}-MANUAL`);
 }
-assert.equal(groups.get("AI-REGION"), "select, US-AUTO, JP-AUTO, SG-AUTO");
+assert.equal(groups.get("AI-REGION"), "select, US-AUTO, JP-AUTO, SG-AUTO, US, JP, SG");
 assert.equal(groups.get("GEMINI"), "select, SG, JP, US");
 assert.equal(groups.get("PROXY-AUTO"), "fallback, HK-AUTO, SG-AUTO, JP-AUTO, US-AUTO, interval=300, timeout=5, evaluate-before-use=true");
 assert.equal(groups.get("PROXY"), "select, PROXY-AUTO, HK, US, JP, SG, DIRECT");
@@ -150,7 +150,7 @@ for (const fragment of [
   "DOMAIN,notebooklm-pa.googleapis.com,GEMINI,extended-matching",
   "DOMAIN,generativelanguage.googleapis.com,GEMINI",
   "DOMAIN,robinfrontend-pa.googleapis.com,GEMINI",
-  "/paypal-us.list,US-AUTO",
+  "/paypal-us.list,US",
   iosCellularDirect,
   "DOMAIN-SUFFIX,iotaskyt.com,SECURITIES",
   "DOMAIN-SUFFIX,tigerfintech.com,SECURITIES",
@@ -170,7 +170,7 @@ for (const fragment of [
   assert(index(fragment) >= 0, `Missing rule: ${fragment}`);
 }
 assert.deepEqual(ruleLines.filter((line) => /TYPE:(?:CELLULAR|WIFI)\b/i.test(line)), [iosCellularDirect]);
-for (const exception of ["LAN,DIRECT", "/lan-corporate-direct.list,DIRECT", "chatgpt.com,AI-REGION", "openai.com,AI-REGION", "/ai-stable.list,AI-REGION", "/paypal-us.list,US-AUTO"]) {
+for (const exception of ["LAN,DIRECT", "/lan-corporate-direct.list,DIRECT", "chatgpt.com,AI-REGION", "openai.com,AI-REGION", "/ai-stable.list,AI-REGION", "/paypal-us.list,US"]) {
   assert(index(exception) >= 0 && index(exception) < index(iosCellularDirect), `Missing cellular exception: ${exception}`);
 }
 for (const rule of ["DOMAIN,gemini.google.com,GEMINI", "DOMAIN,robinfrontend-pa.googleapis.com,GEMINI", "DOMAIN,notebook.google,GEMINI"]) {
@@ -185,7 +185,7 @@ for (const host of ["notebook.google", "notebook.google.com", "notebooklm.google
   assert(dedicatedRule < index(iosCellularDirect) && dedicatedRule < index("/international-wifi.list,WIFI"), `Notebook routing order: ${host}`);
 }
 assert(index("/ai-stable.list,AI-REGION") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
-assert(index("/paypal-us.list,US-AUTO") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
+assert(index("/paypal-us.list,US") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
 assert(index("PROCESS-NAME,Tiger Trade,SECURITIES #!MACOS-ONLY") < index("DOMAIN-SUFFIX,iotaskyt.com,SECURITIES"));
 assert(index("DOMAIN-SUFFIX,skytigris.cn,SECURITIES") < index("GEOIP,CN,DIRECT"));
 assert(index("PROCESS-NAME,Tiger Trade,SECURITIES") < index("/securities-wifi.list,SECURITIES"));

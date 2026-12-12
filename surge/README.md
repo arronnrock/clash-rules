@@ -105,7 +105,7 @@ recreated in `surge.conf`:
 - Separate business select groups for OpenAI, Google, Apple AI and Telegram are
   unnecessary. One `AI-REGION` selector exists only because the required
   region must be changed explicitly rather than by automatic cross-country
-  fallback. PayPal points to `US-AUTO`. `SECURITIES` is the sole additional
+  fallback. PayPal points to `US` (default `US-AUTO`). `SECURITIES` is the sole additional
   service group because broker endpoints demonstrably reject otherwise healthy
   proxy nodes and therefore need site-aware failover.
 - Two Surge A/B profiles: superseded by one shared core and one runtime `WIFI`
@@ -332,7 +332,7 @@ HK -> HK-AUTO (url-test) | HK-MANUAL
 JP -> JP-AUTO (url-test) | JP-MANUAL
 SG -> SG-AUTO (url-test) | SG-MANUAL
 
-AI-REGION (select) -> US-AUTO | JP-AUTO | SG-AUTO
+AI-REGION (select) -> US-AUTO | JP-AUTO | SG-AUTO | US | JP | SG
 PROXY-AUTO -> HK-AUTO | SG-AUTO | JP-AUTO | US-AUTO
 PROXY -> PROXY-AUTO | HK | US | JP | SG | DIRECT
 WIFI -> PROXY | DIRECT
@@ -344,7 +344,7 @@ and `WIFI` starts on PROXY until the region script obtains a valid result.
 `GEMINI` defaults to SG and offers JP and US as manual choices.
 Its destination rules are separate from ordinary Google traffic and ChatGPT.
 `AI-REGION` is a normal select group, so JP/SG require an intentional manual
-change. PayPal deliberately uses `US-AUTO` directly and cannot be moved outside
+change. PayPal uses `US`, which defaults to `US-AUTO`, and cannot be moved outside
 the US region by changing `AI-REGION`.
 
 ### Access-network matrix
@@ -353,7 +353,7 @@ the US region by changing `AI-REGION`.
 | --- | --- | --- | --- | --- |
 | ChatGPT / Apple AI | `AI-REGION` (default US, JP and SG selectable) | same | same | same |
 | Gemini / Notebook | `GEMINI` (default SG) | same | same | same |
-| US-region PayPal | `US-AUTO` | `US-AUTO` | `US-AUTO` | `US-AUTO` |
+| US-region PayPal | `US` | `US` | `US` | `US` |
 | Tiger / Futu / Longbridge | `DIRECT` | `SECURITIES-AUTO` | `SECURITIES-AUTO` or manual `DIRECT` | `SECURITIES-AUTO` or manual `DIRECT` |
 | Other unmatched traffic | `DIRECT` | `WIFI = PROXY` | `WIFI = DIRECT` | `WIFI = DIRECT` |
 
@@ -460,7 +460,7 @@ node surge/scripts/validate-v2.mjs
 6. Inspect requests while testing:
    - `chatgpt.com` / `api.openai.com` -> `AI-REGION`, initially through
      `US-AUTO`; JP/SG must not be selected automatically;
-   - PayPal login and payment dependencies -> `US-AUTO`;
+   - PayPal login and payment dependencies -> `US`;
    - a mainland site such as `baidu.com` -> `DIRECT`;
    - an ordinary international site such as `github.com` -> `WIFI`;
    - `e.szridge.com` -> `DIRECT`, with DNS from the corporate servers when the
@@ -477,7 +477,7 @@ node surge/scripts/validate-v2.mjs
 10. On iPhone, switch from cellular to Mainland Wi-Fi and back. Verify Gemini
     and the three brokers go direct on cellular and use their respective
     selectors on Wi-Fi. Check that ChatGPT and Apple AI use `AI-REGION` and
-    PayPal uses `US-AUTO` on both networks.
+    PayPal uses `US` on both networks.
 
 The phase is complete when the profile loads, all four region groups populate,
 OpenAI stays in the manually selected region, PayPal uses a US automatic node, mainland
